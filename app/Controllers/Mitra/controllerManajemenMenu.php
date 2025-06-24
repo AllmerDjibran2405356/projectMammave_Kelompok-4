@@ -16,13 +16,10 @@ class controllerManajemenMenu extends BaseController{
 
         $menu_list = $menuModel->select('menu_list.*, menu_kategori.Nama_Kategori')
                                ->join('menu_kategori', 'menu_kategori.ID_Kategori = menu_list.ID_Kategori')
-                               ->where('menu_list.Menu_Status', 'active')
-                               ->where('menu_kategori.Kategori_Status', 'active')
                                ->orderBy('menu_list.ID_Kategori')
                                ->findAll();
 
         $kategori_list = $kategoriModel->select('menu_kategori.*')
-                                       ->where('menu_kategori.Kategori_Status', 'active')
                                        ->findAll();
 
         $menuGroupedByKategori = [];
@@ -73,10 +70,7 @@ class controllerManajemenMenu extends BaseController{
 
     public function deleteMenu($id){
         $menuModel = new menu_list();
-
-        $new_menu_status = $this->request->getPost('deleteMenu');
-
-        $menuModel->update($id, ['Menu_Status' => $new_menu_status]);
+        $menuModel->delete($id);
 
         return redirect()->to('/Mitra/controllerManajemenMenu')->with('success', 'Menu berhasil dihapus');
     }

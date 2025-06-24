@@ -3,142 +3,138 @@
 namespace App\Controllers\Mitra;
 
 use App\Controllers\BaseController;
-use App\Models\Database\order_list;
-use App\Models\Database\order_status;
 
-class controllerManajemenOrder extends BaseController{
-    public function viewManajemenOrder(){
-        if(!session()->get('isLoggedInAdmin')){
+class controllerManajemenOrder extends BaseController
+{
+    public function viewManajemenOrder()
+    {
+        if (!session()->get('isLoggedInAdmin')) {
             return redirect()->to('Mitra/controllerLoginAdmin')->with('error', 'Harap login terlebih dahulu');
         }
-        $orderListModel = new order_list();
-        $orderStatusModel = new order_status();
 
-        $order_list = $orderListModel->select('order_list.*, order_status.Order_Status, akun_pelanggan.Nama_Depan, akun_pelanggan.Alamat')
-                                     ->join('order_status', 'order_status.ID_Order = order_list.ID_Order')
-                                     ->join('akun_pelanggan', 'akun_pelanggan.ID_User = order_list.ID_User')
-                                     ->groupBy(['akun_pelanggan.Nama_Depan', 'order_list.Waktu_Order'])
-                                     ->orderBy('order_list.Waktu_Order', 'DESC')
-                                     ->findAll();
+        $db = \Config\Database::connect();
+
+        $orderList = $db->table('orders')
+            ->select('orders.*, order_status.Status AS Order_Status, akun_pelanggan.Nama_Depan, akun_pelanggan.Alamat')
+            ->join('order_status', 'order_status.ID_Order = orders.ID_Order')
+            ->join('akun_pelanggan', 'akun_pelanggan.ID_User = orders.ID_User')
+            ->orderBy('orders.Waktu_Order', 'DESC')
+            ->get()
+            ->getResultArray();
 
         $orderDiproses = [];
         $orderSelesai = [];
 
-        foreach($order_list as $order){
-            if($order['Order_Status'] == 'Selesai' || $order['Order_Status'] == 'Dibatalkan'){
+        foreach ($orderList as $order) {
+            if ($order['Order_Status'] === 'Selesai' || $order['Order_Status'] === 'Dibatalkan') {
                 $orderSelesai[] = $order;
-            }else{
+            } else {
                 $orderDiproses[] = $order;
             }
         }
-        
-        $data = [
+
+        return view('Mitra/viewManajemenOrder', [
             'orderDiproses' => $orderDiproses,
             'orderSelesai'  => $orderSelesai,
-            'order_status'  => $orderStatusModel->findAll(),
-            'isi_order'     => []
-        ];
-
-        return view('/Mitra/viewManajemenOrder', $data);
+            'isi_order'     => [],
+        ]);
     }
 
-    public function orderContent(){
-        $id_user = $this->request->getPost('ID_User');
-        $waktu_order = $this->request->getPost('Waktu_Order');
+    public function orderContent()
+    {
+        $id_order = $this->request->getPost('ID_Order');
 
-        $orderListModel = new order_list();
+        $db = \Config\Database::connect();
 
-        $isi_order = $orderListModel->select('akun_pelanggan.Nama_Depan, order_list.Waktu_Order, menu_list.Nama_Menu, COUNT(order_list.ID_Menu) AS Jumlah')
-                                    ->join('akun_pelanggan', 'order_list.ID_User = akun_pelanggan.ID_User')
-                                    ->join('menu_list', 'order_list.ID_Menu = menu_list.ID_Menu')
-                                    ->where('order_list.ID_User', $id_user)
-                                    ->where('order_list.Waktu_Order', $waktu_order)
-                                    ->groupBy(['akun_pelanggan.Nama_Depan', 'order_list.Waktu_Order', 'menu_list.Nama_Menu']);
-    
-        $query = $isi_order->get();
+        $isi_order = $db->table('orders_history oh')
+                        ->select('ap.Nama_Depan, oh.Waktu_Order, ohi.Nama_Menu, ohi.Quantity')
+                        ->join('akun_pelanggan ap', 'oh.ID_User = ap.ID_User')
+                        ->join('order_history_items ohi', 'oh.ID_Order_History = ohi.ID_Order_History')
+                        ->where('oh.ID_Order', $id_order)
+                        ->get()
+                        ->getResult();
 
-        $order_list = $orderListModel->select('order_list.*, order_status.Order_Status, akun_pelanggan.Nama_Depan, akun_pelanggan.Alamat')
-                                     ->join('order_status', 'order_status.ID_Order = order_list.ID_Order')
-                                     ->join('akun_pelanggan', 'akun_pelanggan.ID_User = order_list.ID_User')
-                                     ->groupBy(['akun_pelanggan.Nama_Depan', 'order_list.Waktu_Order'])
-                                     ->orderBy('order_list.Waktu_Order', 'DESC')
-                                     ->findAll();
-        
+        $orderList = $db->table('orders')
+            ->select('orders.*, order_status.Status AS Order_Status, akun_pelanggan.Nama_Depan, akun_pelanggan.Alamat')
+            ->join('order_status', 'order_status.ID_Order = orders.ID_Order')
+            ->join('akun_pelanggan', 'akun_pelanggan.ID_User = orders.ID_User')
+            ->orderBy('orders.Waktu_Order', 'DESC')
+            ->get()
+            ->getResultArray();
+
         $orderDiproses = [];
         $orderSelesai = [];
 
-        foreach($order_list as $order){
-            if($order['Order_Status'] == 'Selesai' || $order['Order_Status'] == 'Dibatalkan'){
+        foreach ($orderList as $order) {
+            if ($order['Order_Status'] === 'Selesai' || $order['Order_Status'] === 'Dibatalkan') {
                 $orderSelesai[] = $order;
-            }else{
+            } else {
                 $orderDiproses[] = $order;
             }
         }
-        
-        $data = [
-            'isi_order'     => $query->getResult(),
-            'orderDiproses' => $orderDiproses,
-            'orderSelesai'  => $orderSelesai,
-            'order_status'  => (new order_status())->findAll()
-        ];
-        $data['show_order_content'] = true;
-    
-        return view('Mitra/viewManajemenOrder', $data);
+
+        return view('Mitra/viewManajemenOrder', [
+            'isi_order'         => $isi_order,
+            'orderDiproses'     => $orderDiproses,
+            'orderSelesai'      => $orderSelesai,
+            'show_order_content'=> true,
+        ]);
     }
 
-    public function updateStatus(){
-        $id_user = $this->request->getPost('ID_User');
-        $waktu_order = $this->request->getPost('Waktu_Order');
-        $nama_depan = $this->request->getPost('Nama_Depan');
+    public function updateStatus()
+    {
+        $id_order   = $this->request->getPost('ID_Order');
         $new_status = $this->request->getPost('Order_Status');
+        $nama_depan = $this->request->getPost('Nama_Depan');
 
-        $orderListModel = new order_list();
-        $orderStatusModel = new order_status();
+        $db = \Config\Database::connect();
 
-        if($new_status !== null){
-            $orders = $orderListModel->where('ID_User', $id_user)
-                                     ->where('Waktu_Order', $waktu_order)
-                                     ->findAll();
+        if ($new_status && $id_order) {
+            // ✅ Update status di order_status
+            $db->table('order_status')
+                ->where('ID_Order', $id_order)
+                ->update([
+                    'Status'        => $new_status,
+                    'Waktu_Status'  => date('Y-m-d H:i:s')
+                ]);
 
-            foreach($orders as $order){
-                $orderStatusModel->where('ID_Order', $order['ID_Order'])
-                                 ->set(['Order_Status' => $new_status])
-                                 ->update();
-            }
+            // ✅ Update status di orders_history berdasarkan ID_Order
+            $db->table('orders_history')
+                ->where('ID_Order', $id_order) // pastikan kolom ini sudah ditambahkan
+                ->update([
+                    'Status' => $new_status
+                ]);
 
-            return redirect()->to(base_url('Mitra/controllerManajemenOrder'));
+            return redirect()->to(base_url('Mitra/controllerManajemenOrder'))->with('success', 'Status berhasil diperbarui');
         }
 
-        $order_list = $orderListModel->select('order_list.*, order_status.Order_Status, akun_pelanggan.Nama_Depan, akun_pelanggan.Alamat')
-                                     ->join('order_status', 'order_status.ID_Order = order_list.ID_Order')
-                                     ->join('akun_pelanggan', 'akun_pelanggan.ID_User = order_list.ID_User')
-                                     ->groupBy(['akun_pelanggan.Nama_Depan', 'order_list.Waktu_Order'])
-                                     ->orderBy('order_list.Waktu_Order', 'DESC')
-                                     ->findAll();
+        // Jika gagal update, tetap tampilkan ulang halaman
+        $orderList = $db->table('orders')
+            ->select('orders.*, order_status.Status AS Order_Status, akun_pelanggan.Nama_Depan, akun_pelanggan.Alamat')
+            ->join('order_status', 'order_status.ID_Order = orders.ID_Order')
+            ->join('akun_pelanggan', 'akun_pelanggan.ID_User = orders.ID_User')
+            ->orderBy('orders.Waktu_Order', 'DESC')
+            ->get()
+            ->getResultArray();
 
         $orderDiproses = [];
-        $orderSelesai = [];
+        $orderSelesai  = [];
 
-        foreach($order_list as $order){
-            if($order['Order_Status'] == 'Selesai' || $order['Order_Status'] == 'Dibatalkan'){
+        foreach ($orderList as $order) {
+            if ($order['Order_Status'] === 'Selesai' || $order['Order_Status'] === 'Dibatalkan') {
                 $orderSelesai[] = $order;
-            }else{
+            } else {
                 $orderDiproses[] = $order;
             }
         }
 
-        $data = [
-            'orderDiproses'        => $orderDiproses,
-            'orderSelesai'         => $orderSelesai,
-            'order_status'         => $orderStatusModel->findAll(),
-            'isi_order'            => [],
-            'selected_user'        => $id_user,
-            'selected_waktu_order' => $waktu_order,
-            'selected_nama'        => $nama_depan,
-            'show_update_status'   => true
-        ];
-
-        return view('Mitra/viewManajemenOrder', $data);
+        return view('Mitra/viewManajemenOrder', [
+            'orderDiproses'       => $orderDiproses,
+            'orderSelesai'        => $orderSelesai,
+            'isi_order'           => [],
+            'selected_order'      => $id_order,
+            'selected_nama'       => $nama_depan,
+            'show_update_status'  => true,
+        ]);
     }
 }
-?>

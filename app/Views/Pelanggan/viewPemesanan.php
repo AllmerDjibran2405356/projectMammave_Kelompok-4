@@ -72,6 +72,13 @@
                         </li>
                     <?php endforeach; ?>
                 </ul>
+
+                <!-- ✅ Kolom catatan -->
+                <div class="form-group">
+                    <label for="catatan">Catatan Tambahan:</label>
+                    <textarea id="catatan" name="catatan" form="checkoutForm" rows="3" style="width: 100%;"></textarea>
+                </div>
+
                 <button type="button" class="btn-confirm" onclick="showPopup()">✔ Checkout</button>
             <?php else: ?>
                 <p>Keranjang masih kosong.</p>

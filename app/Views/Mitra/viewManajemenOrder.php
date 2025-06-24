@@ -1,3 +1,4 @@
+<!-- view/Mitra/viewManajemenOrder.php -->
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -16,6 +17,7 @@
     </div>
 
     <div class="orderList">
+        <!-- ORDER DALAM PROSES -->
         <div class="mb-5">
             <h2 class="text-center mb-4">Order dalam Proses</h2>
             <table class="table table-bordered table-hover text-center order-table">
@@ -23,6 +25,7 @@
                     <tr>
                         <th>Nama Pelanggan</th>
                         <th>Alamat</th>
+                        <th>Catatan</th>
                         <th>Waktu Order</th>
                         <th>Status Order</th>
                         <th>Aksi</th>
@@ -33,18 +36,17 @@
                         <tr>
                             <td><?= esc($order['Nama_Depan']) ?></td>
                             <td><?= esc($order['Alamat']) ?></td>
+                            <td><?= esc($order['Catatan'] ?? 'Tidak Ada Catatan') ?></td>
                             <td><?= esc($order['Waktu_Order']) ?></td>
                             <td><?= esc($order['Order_Status']) ?></td>
                             <td class="text-center align-middle">
                                 <div class="d-grid gap-2">
                                     <form method="POST" action="<?= base_url('Mitra/controllerManajemenOrder/orderContent') ?>">
-                                        <input type="hidden" name="ID_User" value="<?= esc($order['ID_User']) ?>">
-                                        <input type="hidden" name="Waktu_Order" value="<?= esc($order['Waktu_Order']) ?>">
+                                        <input type="hidden" name="ID_Order" value="<?= esc($order['ID_Order']) ?>">
                                         <button type="submit" class="btn btn-outline-success btn-sm w-100">Isi Order</button>
                                     </form>
                                     <form method="POST" action="<?= base_url('Mitra/controllerManajemenOrder/updateStatus') ?>">
-                                        <input type="hidden" name="ID_User" value="<?= esc($order['ID_User']) ?>">
-                                        <input type="hidden" name="Waktu_Order" value="<?= esc($order['Waktu_Order']) ?>">
+                                        <input type="hidden" name="ID_Order" value="<?= esc($order['ID_Order']) ?>">
                                         <input type="hidden" name="Nama_Depan" value="<?= esc($order['Nama_Depan']) ?>">
                                         <button type="submit" class="btn btn-outline-warning btn-sm w-100">Update Status</button>
                                     </form>
@@ -56,6 +58,7 @@
             </table>
         </div>
 
+        <!-- ORDER SELESAI -->
         <div class="mb-5">
             <h2 class="text-center mb-4">Order yang Sudah Selesai</h2>
             <table class="table table-bordered table-hover text-center order-table">
@@ -63,6 +66,7 @@
                     <tr>
                         <th>Nama Pelanggan</th>
                         <th>Alamat</th>
+                        <th>Catatan</th>
                         <th>Waktu Order</th>
                         <th>Status Order</th>
                         <th>Aksi</th>
@@ -73,12 +77,12 @@
                         <tr>
                             <td><?= esc($order['Nama_Depan']) ?></td>
                             <td><?= esc($order['Alamat']) ?></td>
+                            <td><?= esc($order['Catatan'] ?? 'Tidak Ada Catatan') ?></td>
                             <td><?= esc($order['Waktu_Order']) ?></td>
                             <td><?= esc($order['Order_Status']) ?></td>
                             <td class="text-center align-middle">
                                 <form method="POST" action="<?= base_url('Mitra/controllerManajemenOrder/orderContent') ?>">
-                                    <input type="hidden" name="ID_User" value="<?= esc($order['ID_User']) ?>">
-                                    <input type="hidden" name="Waktu_Order" value="<?= esc($order['Waktu_Order']) ?>">
+                                    <input type="hidden" name="ID_Order" value="<?= esc($order['ID_Order']) ?>">
                                     <button type="submit" class="btn btn-outline-success btn-sm w-100">Isi Order</button>
                                 </form>
                             </td>
@@ -89,6 +93,7 @@
         </div>
     </div>
 
+    <!-- ISI ORDER -->
     <div class="orderContent <?= isset($show_order_content) && $show_order_content ? 'active' : '' ?>">
         <div id="modal-content">
             <h1 class="text-center mb-4">Isi Order</h1>
@@ -107,7 +112,7 @@
                             <tr>
                                 <td><?= esc($item->Nama_Depan) ?></td>
                                 <td><?= esc($item->Nama_Menu) ?></td>
-                                <td><?= esc($item->Jumlah) ?></td>
+                                <td><?= esc($item->Quantity) ?></td>
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
@@ -118,13 +123,13 @@
         </div>
     </div>
 
+    <!-- UPDATE STATUS -->
     <div class="updateStatus <?= isset($show_update_status) && $show_update_status ? 'active' : '' ?>">
         <div id="modal-content">
             <h2 class="text-center mb-4">Update Status Pemesanan</h2>
             <button id="close" onclick="closeUpdateStatus()" class="btn-close">&times;</button>
             <form action="<?= base_url('Mitra/controllerManajemenOrder/updateStatus') ?>" method="post">
-                <input type="hidden" name="ID_User" value="<?= esc($selected_user ?? '') ?>">
-                <input type="hidden" name="Waktu_Order" value="<?= esc($selected_waktu_order ?? '') ?>">
+                <input type="hidden" name="ID_Order" value="<?= esc($selected_order ?? '') ?>">
                 <table class="table table-bordered table-hover text-center">
                     <thead class="table-warning">
                         <tr>
@@ -135,8 +140,7 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td><?= esc($selected_nama ?? 'Tidak diketahui') ?> <br>
-                                <small><?= esc($selected_waktu_order ?? '') ?></small></td>
+                            <td><?= esc($selected_nama ?? 'Tidak diketahui') ?></td>
                             <td>
                                 <select name="Order_Status" class="form-select">
                                     <option value="Diproses">Diproses</option>

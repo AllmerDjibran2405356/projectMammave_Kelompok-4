@@ -19,12 +19,12 @@
             <div class="order-info">
                 <div class="order-field"><?= esc($data['Waktu_Order']) ?></div>
                 <div class="order-field">Rp <?= number_format($data['Total_Harga'], 0, ',', '.') ?></div>
-                <div class="order-field"><?= esc($data['Alamat']) ?></div>
+                <div class="order-field"><?= esc($data['Alamat_Pengiriman']) ?></div>
             </div>
             <div class="order-info">
-                <div class="order-field"><?= esc($data['Order_Status']) ?></div>
+                <div class="order-field"><?= esc($data['status']) ?></div>
                 <div class="order-action">
-                    <button class="btn-show-order" data-order-id="<?= esc($data['ID_Order']) ?>">Lihat Isi Order</button>
+                    <button class="btn-show-order" data-order-id="<?= esc($data['ID_Order_History']) ?>">Lihat Isi Order</button>
                 </div>
             </div>
         </div>
@@ -36,12 +36,12 @@
             <div class="order-info">
                 <div class="order-field"><?= esc($data['Waktu_Order']) ?></div>
                 <div class="order-field">Rp <?= number_format($data['Total_Harga'], 0, ',', '.') ?></div>
-                <div class="order-field"><?= esc($data['Alamat']) ?></div>
+                <div class="order-field"><?= esc($data['Alamat_Pengiriman']) ?></div>
             </div>
             <div class="order-info">
-                <div class="order-field"><?= esc($data['Order_Status']) ?></div>
+                <div class="order-field"><?= esc($data['status']) ?></div>
                 <div class="order-action">
-                    <button class="btn-show-order" data-order-id="<?= esc($data['ID_Order']) ?>">Lihat Isi Order</button>
+                    <button class="btn-show-order" data-order-id="<?= esc($data['ID_Order_History']) ?>">Lihat Isi Order</button>
                 </div>
             </div>
         </div>
@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     closeBtn.onclick = closeModal;
     window.onclick = (event) => {
-        if(event.target == modal){
+        if (event.target == modal) {
             closeModal();
         }
     };
@@ -85,23 +85,33 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadOrderItems(orderId) {
         modalList.innerHTML = '<li><span>Memuat...</span></li>';
         try {
-            const response = await fetch(`<?= base_url('Pelanggan/controllerRiwayatOrder/ajaxIsiOrder') ?>?ID_Order=${orderId}`, {
+            const response = await fetch(`<?= base_url('Pelanggan/controllerRiwayatOrder/ajaxIsiOrder') ?>?ID_Order_History=${orderId}`, {
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             });
-            if (!response.ok) throw new Error('Gagal mengambil data');
+
+            if (!response.ok) {
+                const text = await response.text();
+                throw new Error(`Status ${response.status} - ${text}`);
+            }
 
             const data = await response.json();
             modalList.innerHTML = '';
-            if(data.length === 0){
+
+            if (data.length === 0) {
                 modalList.innerHTML = '<li><span>Tidak ada item dalam order ini</span></li>';
                 return;
             }
+
             data.forEach(item => {
                 const li = document.createElement('li');
-                li.innerHTML = `<span>${item.Nama_Menu}</span><span>x${item.Jumlah}</span><span>Rp ${Number(item.Total_Harga).toLocaleString('id-ID')}</span>`;
+                li.innerHTML = `
+                    <span>${item.Nama_Menu}</span>
+                    <span>x${item.Quantity}</span>
+                    <span>Rp ${Number(item.Subtotal).toLocaleString('id-ID')}</span>
+                `;
                 modalList.appendChild(li);
             });
-        } catch(err) {
+        } catch (err) {
             modalList.innerHTML = `<li><span>Error: ${err.message}</span></li>`;
         }
     }
@@ -109,6 +119,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.btn-show-order').forEach(btn => {
         btn.addEventListener('click', () => {
             const orderId = btn.getAttribute('data-order-id');
+            if (!orderId) {
+                alert('ID order tidak ditemukan.');
+                return;
+            }
             showModal();
             loadOrderItems(orderId);
         });
