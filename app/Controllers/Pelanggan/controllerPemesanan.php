@@ -87,16 +87,14 @@ class controllerPemesanan extends BaseController
         $nama_depan   = session()->get('Nama_Depan');
         $nama_belakang = session()->get('Nama_Belakang');
         $alamat       = session()->get('Alamat');
-        $catatanInput = trim($this->request->getPost('catatan')); // bisa kosong
+        $catatanInput = trim($this->request->getPost('catatan'));
 
         $waktu_order  = date('Y-m-d H:i:s');
         $pesan        = "Halo, saya {$nama_depan} {$nama_belakang} ingin memesan:\n";
         $total_harga  = 0;
 
-        // ✅ Mulai transaksi
         $db->transStart();
 
-        // 1. Insert ke orders
         $orderInsert = [
             'ID_User'     => $id_user,
             'Waktu_Order' => $waktu_order
@@ -108,7 +106,6 @@ class controllerPemesanan extends BaseController
         $db->table('orders')->insert($orderInsert);
         $id_order = $db->insertID();
 
-        // 2. Insert ke order_items
         foreach ($keranjang as $id_menu => $jumlah) {
             $menu = $menuModel->find($id_menu);
             if (!$menu) continue;
@@ -126,14 +123,12 @@ class controllerPemesanan extends BaseController
             $pesan .= "- {$menu['Nama_Menu']} Jumlah: {$jumlah}\n";
         }
 
-        // 3. Insert ke order_status
         $db->table('order_status')->insert([
             'ID_Order'     => $id_order,
             'Status'       => 'Diproses',
             'Waktu_Status' => date('Y-m-d H:i:s')
         ]);
 
-        // 4. Insert ke orders_history
         $historyInsert = [
             'ID_User'           => $id_user,
             'Waktu_Order'       => $waktu_order,
@@ -149,7 +144,6 @@ class controllerPemesanan extends BaseController
         $db->table('orders_history')->insert($historyInsert);
         $id_order_history = $db->insertID();
 
-        // 5. Insert ke order_history_items
         foreach ($keranjang as $id_menu => $jumlah) {
             $menu = $menuModel->find($id_menu);
             if (!$menu) continue;
@@ -163,17 +157,14 @@ class controllerPemesanan extends BaseController
             ]);
         }
 
-        // ✅ Selesai transaksi
         $db->transComplete();
 
         if ($db->transStatus() === false) {
             return redirect()->back()->with('error', 'Terjadi kesalahan saat menyimpan data.');
         }
 
-        // 6. Bersihkan keranjang dari session
         session()->remove('keranjang');
 
-        // 7. Siapkan link WhatsApp
         $pesan .= "Alamat:\n{$alamat}";
         if (!empty($catatanInput)) {
             $pesan .= "\nCatatan: {$catatanInput}";

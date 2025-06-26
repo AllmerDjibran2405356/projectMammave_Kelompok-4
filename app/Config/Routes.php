@@ -41,6 +41,10 @@ $routes->post('/Mitra/controllerLogoutAdmin', 'Mitra\controllerLogoutAdmin::logO
 $routes->get('/Mitra/controllerManajemenUserAdmin', 'Mitra\controllerManajemenUserAdmin::viewManajemenUserAdmin');
 $routes->post('/Mitra/controllerManajemenUserAdmin/deleteAkun/(:num)', 'Mitra\controllerManajemenUserAdmin::deleteAkun/$1');
 
+//routes untuk manajemen konten homepage
+$routes->get('/Mitra/controllerManajemenKonten', 'Mitra\controllerManajemenKonten::viewManajemenKonten');
+$routes->post('/Mitra/controllerManajemenKonten/upload', 'Mitra\controllerManajemenKonten::upload');
+
 //routes pelanggan
 
 //homepage publik

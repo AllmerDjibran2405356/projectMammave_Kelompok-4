@@ -90,7 +90,6 @@ class controllerManajemenOrder extends BaseController
         $db = \Config\Database::connect();
 
         if ($new_status && $id_order) {
-            // ✅ Update status di order_status
             $db->table('order_status')
                 ->where('ID_Order', $id_order)
                 ->update([
@@ -98,9 +97,8 @@ class controllerManajemenOrder extends BaseController
                     'Waktu_Status'  => date('Y-m-d H:i:s')
                 ]);
 
-            // ✅ Update status di orders_history berdasarkan ID_Order
             $db->table('orders_history')
-                ->where('ID_Order', $id_order) // pastikan kolom ini sudah ditambahkan
+                ->where('ID_Order', $id_order)
                 ->update([
                     'Status' => $new_status
                 ]);
@@ -108,7 +106,6 @@ class controllerManajemenOrder extends BaseController
             return redirect()->to(base_url('Mitra/controllerManajemenOrder'))->with('success', 'Status berhasil diperbarui');
         }
 
-        // Jika gagal update, tetap tampilkan ulang halaman
         $orderList = $db->table('orders')
             ->select('orders.*, order_status.Status AS Order_Status, akun_pelanggan.Nama_Depan, akun_pelanggan.Alamat')
             ->join('order_status', 'order_status.ID_Order = orders.ID_Order')

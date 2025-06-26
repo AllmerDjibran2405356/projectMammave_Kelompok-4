@@ -13,7 +13,7 @@
 <body>
   <?= view('layout/header') ?>
 
-  <div class="banner">
+  <div class="banner" style="background-image: url('<?= base_url('images/homepage/banner.png') ?>');">
   <div class="menu-overlay">
     <div class="menu-images">
       <div class="menu-card">
@@ -46,8 +46,8 @@
   <section class="promo">
     <h2>Get more bites, pay less!</h2>
     <div class="promo-cards">
-      <img src="<?= base_url('images/homepage/poster 1 1.png') ?>" alt="Promo Weekend">
-      <img src="<?= base_url('images/homepage/poster 2 1.png') ?>" alt="Promo 50%">
+      <img src="<?= base_url('images/homepage/poster 1.png') ?>" alt="Promo Weekend">
+      <img src="<?= base_url('images/homepage/poster 2.png') ?>" alt="Promo 50%">
     </div>
   </section>
 

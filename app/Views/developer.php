@@ -9,7 +9,8 @@
         <h1>web untuk mitra</h1><br>
         <button onclick="window.location.href='<?= base_url('Mitra/viewHomepageManajemen') ?>'">homepage manajemen</button>
         <button onclick="window.location.href='<?= base_url('Mitra/controllerManajemenMenu') ?>'">manajemen menu</button>
-        <button onclick="window.location.href='<?= base_url('Mitra/controllerManajemenOrder') ?>'">manajemen order</button><br>
+        <button onclick="window.location.href='<?= base_url('Mitra/controllerManajemenOrder') ?>'">manajemen order</button>
+        <button onclick="window.location.href='<?= base_url('Mitra/controllerManajemenKonten')?>'">manajemen konten</button><br>
         <h1>web untuk pelanggan</h1><br>
         <button onclick="window.location.href='<?= site_url('Pelanggan/controllerHomepage') ?>'">homepage</button>
         <button onclick="window.location.href='<?= site_url('Pelanggan/controllerPemesanan') ?>'">pemesanan</button>
